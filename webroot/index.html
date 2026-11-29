@@ -415,7 +415,9 @@ async function callKSU(action, params, postBody) {
   const JQ = MODDIR + '/jq';
 
   if (action === 'get_config') {
-    const out = await ksuExec(`cat "${CONFIG_FILE}"`);
+    // APatch's synchronous exec returns only the last line of stdout.
+    const out = await ksuExec(`"${JQ}" -c . "${CONFIG_FILE}"`);
+    if (!out) throw new Error('Could not read config.json');
     return JSON.parse(out);
   }
 
@@ -433,7 +435,7 @@ async function callKSU(action, params, postBody) {
   }
 
   if (action === 'list_profiles') {
-    const out = await ksuExec(`${JQ} -r '[.profiles | keys[]]' "${CONFIG_FILE}"`);
+    const out = await ksuExec(`"${JQ}" -c '.profiles | keys' "${CONFIG_FILE}"`);
     return { success: true, profiles: JSON.parse(out) };
   }
 
